@@ -38,6 +38,10 @@ commands:
             - .aidlc-cache
 
 jobs:
+  # Required status check on main. Renovate PRs merge once this passes.
+  all-tests-passed:
+    type: no-op
+
   test:
     executor: node
     steps:
@@ -70,6 +74,9 @@ workflows:
   test-and-release:
     jobs:
       - test
+      - all-tests-passed:
+          requires:
+            - test
       - release:
           # Consecutive merges must not release in parallel: the release
           # branch push is fast-forward only, so the later job would fail.
